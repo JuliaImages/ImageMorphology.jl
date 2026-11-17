@@ -5,15 +5,16 @@ using Test
 using OffsetArrays
 using ImageMetadata
 using Suppressor
+using Documenter
+using Base
+using Pkg
+
+include("testutils.jl")
+include("simd_preferences.jl")
 
 @test isempty(detect_ambiguities(ImageMorphology))
 
-if Base.VERSION >= v"1.8"
-	using Documenter
-    doctest(ImageMorphology; manual=false)
-end
-
-include("testutils.jl")
+doctest(ImageMorphology; manual=false)
 
 include("structuring_element.jl")
 include("utils.jl")
