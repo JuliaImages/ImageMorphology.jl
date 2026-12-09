@@ -172,6 +172,20 @@
         @test F == ind2cart([1 4; 1 4])
         D = distance_transform(F, w)
         @test D == [0 1; 1 0]
+
+        # Compare with a brute-force distance transform on random images, for isotropic and
+        # anisotropic weights other than 1 (the pruning step must account for the weight of the
+        # axis it works along)
+        bruteforce(A, w) = [minimum(sqrt(sum(abs2, w .* (Tuple(i) .- Tuple(p)))) for p in findall(A); init=Inf) for i in CartesianIndices(A)]
+        pseudorandom(k) = hash(k) % 1000 / 1000   # deterministic, no test dependency
+        for w in ((3, 3), (0.1, 0.1), (2.0, 7.5), (7.5, 2.0), (1.0, 4.0, 2.5), (3, 1, 2))
+            for t in 1:50
+                sz = ntuple(d -> 3 + floor(Int, 7 * pseudorandom((w, t, d))), length(w))
+                A = [pseudorandom((w, t, Tuple(i))) < 0.2 for i in CartesianIndices(sz)]
+                any(A) || continue
+                @test distance_transform(feature_transform(A; weights=w), w) ≈ bruteforce(A, w)
+            end
+        end
     end
 end
 

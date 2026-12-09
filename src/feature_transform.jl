@@ -185,9 +185,15 @@ tuple with the same number of coordiantes as `fi`.
 function DistRFT(fi::CartesianIndex, w, jpre::CartesianIndex, jpost::CartesianIndex)
     d2pre, ipost, wpost = dist2pre(fi.I, w, jpre.I)
     d2post = wnorm2(CartesianIndex(ipost) - jpost, wpost)
-    @inbounds fid = fi[length(jpre) + 1]
-    return DistRFT(fi, d2pre + d2post, fid)
+    d = length(jpre) + 1
+    @inbounds fid = fi[d]
+    # `removeft` compares these squared distances with differences of the coordinate along axis `d`,
+    # which are in index units. Express the distance in index units of axis `d` too, so that the
+    # comparison holds for any weights.
+    return DistRFT(fi, (d2pre + d2post) / wsqr(w, d), fid)
 end
+wsqr(::Nothing, d) = 1
+wsqr(w, d) = sqr(w[d])
 function DistRFT(fi::CartesianIndex, w, jpre::Tuple, jpost::Tuple)
     return DistRFT(fi, w, CartesianIndex(jpre), CartesianIndex(jpost))
 end
